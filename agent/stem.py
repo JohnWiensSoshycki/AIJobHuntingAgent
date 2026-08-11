@@ -3,6 +3,7 @@ from .purpose import getPurpose
 import json
 from .tools.read_resume import read_resume
 from .tools.search_jobs import search_jobs
+from .res.jobClass import JobPosting, JobManager
 
 
 
@@ -14,9 +15,10 @@ class Agent:
         self.messages = self.purpose.copy()
         self.loadedResume = None
         self.retryMessage = None
+        self.jobManager = JobManager()
 
 
-
+    
 
 
     def toolResponse(self, response: BrainResponse) :
@@ -68,9 +70,9 @@ class Agent:
         errorAttempts = 1
         while True:
             if errorAttempts == 0:
-                fullResponse = self.brain.think(self.retryMessage)
+                fullResponse = self.brain.think(self.retryMessage, '3m')
             else:
-                fullResponse = self.brain.think(self.messages)
+                fullResponse = self.brain.think(self.messages, '3m')
             response = fullResponse["mainResponse"]
             error = fullResponse["error"]
             print("Brain Responding!\n")
@@ -78,7 +80,8 @@ class Agent:
 
 
             print("\n\n***Debugging Block***")
-            print(response)
+            print("if you ar reading this then the response has been commented out")
+            #print(response)
             print("\n\n\n")
 
 

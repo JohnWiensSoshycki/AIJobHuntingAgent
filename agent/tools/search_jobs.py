@@ -11,7 +11,7 @@ def search_jobs(request):
     match request['website'].lower():
 
         case "linkedin":
-            return search_linkedin2(
+            return search_linkedin(
                 request['jobTitle'],
                 request['searchCount']
             )
@@ -32,100 +32,9 @@ def search_jobs(request):
 
 
 
+
+
 def search_linkedin(jobTitle, searchCount):
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page()
-        url = (
-        "https://www.linkedin.com/jobs/search/" f"?keywords={jobTitle}")
-        
-        page.goto(url)
-
-        #debugging for timeout
-        print(page.url)
-        print(page.title())
-
-        dismiss = page.get_by_role("button", name="Dismiss").first
-
-        if dismiss.is_visible():
-            dismiss.click()
-
-        with open("debug.html", "w", encoding="utf8") as f:
-            f.write(page.content())
-
-
-        cards = page.locator(".base-search-card")
-        results = []
-        for i in range(min(searchCount, cards.count())):
-
-            card = cards.nth(i)
-            #card.click(force=True)
-            #page.wait_for_timeout(1000)
-
-            card.locator(".base-card__full-link").click(force=True)
-            page.wait_for_load_state("networkidle")
-
-            ###More Debugging
-            active = page.locator(".job-search-card--active")
-            print(active.locator(".base-search-card__title").inner_text())
-            print(page.locator(".top-card-layout__title").inner_text())
-            ###
-
-
-            card.locator(".base-search-card__title").wait_for()
-
-            title = card.locator(
-                ".base-search-card__title"
-            ).first.inner_text()
-
-            company = card.locator(
-                ".base-search-card__subtitle"
-            ).inner_text()
-
-                
-            link = card.locator(".base-card__full-link").get_attribute("href")
-            print("\n Link for job found " + link)
-
-            expected = title
-            page.wait_for_function(
-                """
-                expected => {
-                    const el = document.querySelector('.top-card-layout__title');
-                    return el && el.innerText.trim() === expected;
-                }
-                """, arg=expected)
-
-            info = page.locator(".show-more-less-html__markup")
-            description = info.inner_text()
-            #debug
-            print(info.count())
-
-            results.append({
-                "title": title,
-                "company": company,
-                #"location": location,
-                "link": link,
-                "Description": description
-            })
-        browser.close()
-        return results
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-def search_linkedin2(jobTitle, searchCount):
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=False)   # Easier to debug visually
         page = browser.new_page()
@@ -184,25 +93,7 @@ def search_linkedin2(jobTitle, searchCount):
 
             if not matched:
                 print("Warning: Detail panel never matched expected title.")
-            
-            '''
-            matched = False
 
-            for _ in range(10):
-
-                detail_title = page.locator(
-                    ".top-card-layout__title"
-                ).inner_text().strip()
-
-                if detail_title == expected_title:
-                    matched = True
-                    break
-
-                page.wait_for_timeout(500)
-
-            if not matched:
-                print("Warning: Detail panel never matched expected title.")
-            '''
 
 
 
@@ -264,14 +155,3 @@ def search_indeed(jobTitle, searchCount):
     return "fuck"
 
 
-
-'''
-show-more-less-html__markup relative overflow-hidden
-
-
-
-
-
-show-more-less-html__markup show-more-less-html__markup--clamp-after-5
-            relative overflow-hidden
-'''

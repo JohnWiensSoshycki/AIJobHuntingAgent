@@ -24,17 +24,21 @@ class Brain:
         self.model = "qwen2.5:7b"
         print("Creating Brain, Model is " + self.model + "\n")
 
-    def think(self, messages):
-        print("What agent is being told")
-        print(json.dumps(messages, indent=2))
+    def deload(self):
+        chat(model=self.model, keepalive='0m')
+
+    def think(self, messages,  keep_alive):
+        #print("What agent is being told")
+        #print(json.dumps(messages, indent=2))
         print("Thinking...\n")
         response = chat(
             model=self.model,
-            messages=messages
+            messages=messages,
+            keep_alive=keep_alive
         )
         content = response["message"]["content"]
         print("========== RAW RESPONSE ==========")
-        print(content)
+        #print(content)
         
         print("==================================")
         try:
@@ -54,11 +58,4 @@ class Brain:
         ), "error" : e}
         
 
-        '''
-        return {"mainResponse" : BrainResponse(
-            type=BrainResponseType(data["type"]),
-            message=data.get("message"),
-            tool=data.get("tool"),
-            parameters=data.get("parameters")
-        ), "error": None}
-        '''
+       
